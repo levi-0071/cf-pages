@@ -29,7 +29,7 @@ html,body{overflow:hidden}
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dow span{font-size:10px;color:var(--muted);text-align:center;padding-bottom:2px}
 .grid{flex:1;min-height:0;grid-template-rows:repeat(6,1fr)}
-.cell{position:relative;border:0;border-radius:calc(var(--radius) - 6px);background:var(--l0);background:color-mix(in srgb,var(--l0) var(--blk,72%),transparent);color:var(--muted);min-height:0;cursor:pointer;text-align:left;padding:0}
+.cell{position:relative;border:0;border-radius:max(6px,calc(var(--radius) - 6px));background:var(--l0);background:color-mix(in srgb,var(--l0) var(--blk,72%),transparent);color:var(--muted);min-height:0;cursor:pointer;text-align:left;padding:0}
 .cell.empty{background:transparent;cursor:default;pointer-events:none}
 .cell[data-l="1"]{background:var(--l1);background:color-mix(in srgb,var(--l1) var(--blk,72%),transparent);color:var(--on-l1)}
 .cell[data-l="2"]{background:var(--l2);background:color-mix(in srgb,var(--l2) var(--blk,72%),transparent);color:var(--on-l2)}
@@ -81,14 +81,14 @@ form.f{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .st{font-size:12px;color:var(--muted);margin:2px 0 8px}
 .st b{color:var(--ink)}
 .ta{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Consolas,monospace}
-/* Themes with a tileImage (Spider-Man): solved days show the image, bigger for busier days */
+/* Themes with a tileImage (Spider-Man): solved days show the image (sized by height), bigger for busier days */
 html[data-tile="img"] .cell:not(.empty):not([data-l="0"]){
-  background:var(--tile-img) center / var(--sp,70%) no-repeat, linear-gradient(100deg,#6d0a0d 0%,#c4161b 55%,#e8191d 100%);
+  background:var(--tile-img) center / auto var(--sp,70%) no-repeat, linear-gradient(100deg,#6d0a0d 0%,#c4161b 55%,#e8191d 100%);
   color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-html[data-tile="img"] .cell[data-l="1"]{--sp:46%}
-html[data-tile="img"] .cell[data-l="2"]{--sp:58%}
-html[data-tile="img"] .cell[data-l="3"]{--sp:72%}
-html[data-tile="img"] .cell[data-l="4"]{--sp:88%}
+html[data-tile="img"] .cell[data-l="1"]{--sp:60%}
+html[data-tile="img"] .cell[data-l="2"]{--sp:74%}
+html[data-tile="img"] .cell[data-l="3"]{--sp:88%}
+html[data-tile="img"] .cell[data-l="4"]{--sp:100%}
 @media (max-height:480px) and (orientation:landscape){
   #app{padding:6px 10px;gap:5px}.nb,.ibtn{height:30px}.pl{padding:4px 9px}
   .dn{font-size:11px;top:2px}.chip{line-height:13px;font-size:9px}.foot{display:none}
