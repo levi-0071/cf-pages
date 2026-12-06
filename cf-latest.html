@@ -1,16 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Latest solved</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <style>
-:root{--ink:#e8edf7;--muted:#8d9ab4;--line:#2a3654;--card:rgba(255,255,255,.06);--l0:#222d49;--l1:#1f5a43;--l2:#2a8a62;--l3:#43b988;--l4:#8be3b8;--acc:#8be3b8;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:#0f1624;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-#app{height:100%;padding:10px 14px}
-.msg{color:var(--muted);text-align:center;padding:30px;font-size:15px}
-.setup{height:100%;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-.setup input{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.setup button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--acc);color:#06231a;font-weight:700;cursor:pointer}
-.who{position:fixed;right:10px;bottom:4px;font-size:10px;color:var(--muted);background:none;border:0;cursor:pointer}
+html,body{overflow:hidden}
 
 #app{display:flex;align-items:center;justify-content:center}
 .card{width:100%;max-width:760px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center}
@@ -20,7 +14,7 @@ html,body{height:100%;margin:0;background:#0f1624;color:var(--ink);font-family:s
 .when{color:var(--muted);font-size:13px;margin:4px 0 10px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px}
-.open{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:9px;background:var(--acc);color:#06231a;font-weight:700;text-decoration:none;font-size:14px}
+.open{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:calc(var(--radius) - 3px);background:var(--acc);color:var(--on-acc);font-weight:700;text-decoration:none;font-size:14px}
 
 </style></head><body>
 <div id="app"></div>
