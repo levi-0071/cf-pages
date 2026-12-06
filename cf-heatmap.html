@@ -186,6 +186,7 @@ const now0 = new Date();
 const curKey = now0.getFullYear()*12 + now0.getMonth();
 const S = { key: curKey, min: curKey, max: curKey + 12 };
 let M = { day:null, form:false, settings:false };
+let refreshing = false, updated = "";
 
 function saveEvents(){ ls("cf_events", JSON.stringify(events)); }
 function recalcRange(){
@@ -227,17 +228,26 @@ const LOADERS = { cf:loadCF, lc:loadLC, cc:loadCC };
 
 async function loadPlat(p){
   const u = users[p];
-  data[p] = {}; if(p==="cf") cfProbs = {};
-  if(!u){ status[p] = "none"; msg[p] = ""; return; }
+  if(!u){ data[p] = {}; if(p==="cf") cfProbs = {}; status[p] = "none"; msg[p] = ""; return; }
   const key = "cal_cache_"+p+"_"+u;
   try{
     const res = await LOADERS[p](u);
     data[p] = res.days; if(p==="cf") cfProbs = res.probs;
     ls(key, JSON.stringify(res)); status[p] = "ok"; msg[p] = "";
   }catch(e){
+    if(Object.keys(data[p]).length){ status[p] = "off"; msg[p] = "kept previous data ("+e.message+")"; return; }
     const c = ls(key);
     if(c){ try{ const res = JSON.parse(c); data[p] = res.days; if(p==="cf") cfProbs = res.probs||{}; status[p] = "off"; msg[p] = "showing saved copy ("+e.message+")"; return; }catch(_){} }
-    status[p] = "err"; msg[p] = e.message;
+    data[p] = {}; status[p] = "err"; msg[p] = e.message;
+  }
+}
+async function refreshAll(){
+  if(refreshing) return;
+  refreshing = true; render();
+  try{ await loadAll(); }finally{
+    refreshing = false;
+    updated = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    render();
   }
 }
 async function loadAll(){
@@ -274,15 +284,17 @@ function render(){
     '<button type="button" class="nb" id="nx" aria-label="Next month"'+(key>=S.max?" disabled":"")+'>›</button>'+
     '<button type="button" class="ibtn" id="td">Today</button><div class="plats">'+plats+'</div>'+
     '<div class="stats"><div><b>'+total+'</b><span>solved</span></div><div><b>'+active+'</b><span>active days</span></div><div><b>'+evCount+'</b><span>events</span></div></div>'+
+    '<button type="button" class="ibtn" id="rf" aria-label="Refresh data" title="Refresh data"'+(refreshing?" disabled":"")+'>'+(refreshing?"…":"↻")+'</button>'+
     '<button type="button" class="ibtn" id="gear" aria-label="Settings">⚙</button></div>'+
     '<div class="cal"><div class="dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="grid">'+cells+'</div></div>'+
-    '<div class="foot"><span class="hint">'+(noUsers?"Tap ⚙ to add your usernames. ":"")+'Tap a day to see details or add an event.</span>'+
+    '<div class="foot"><span class="hint">'+(noUsers?"Tap ⚙ to add your usernames. ":"")+'Tap a day to see details or add an event.'+(updated?" Updated "+updated+".":"")+'</span>'+
     '<div class="legend">Less <i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i> More</div></div>';
   const go = (k) => { S.key = k; render(); };
   $("#pv").onclick = () => go(key-1);
   $("#nx").onclick = () => go(key+1);
   $("#ms").onchange = (e) => go(+e.target.value);
   $("#td").onclick = () => go(curKey);
+  $("#rf").onclick = refreshAll;
   $("#gear").onclick = () => { M = { day:null, form:false, settings:true }; showModal(); };
   document.querySelectorAll(".pl").forEach(b => b.onclick = () => { enabled[b.dataset.p] = !enabled[b.dataset.p]; ls("cal_enabled", JSON.stringify(enabled)); render(); });
   document.querySelectorAll(".cell[data-d]").forEach(c => c.onclick = () => { M = { day:c.dataset.d, form:false, settings:false }; showModal(); });
@@ -402,8 +414,8 @@ document.addEventListener("keydown", (e) => { if(e.key === "Escape" && !$("#moda
 
 recalcRange();
 render();
-loadAll();
-setInterval(() => { if(document.visibilityState !== "hidden") loadAll(); }, 15*60*1000);
+refreshAll();
+setInterval(() => { if(document.visibilityState !== "hidden") refreshAll(); }, 15*60*1000);
 </script>
 </body>
 </html>
