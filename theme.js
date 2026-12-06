@@ -1,146 +1,75 @@
-{
-  "version": 1,
-  "default": "default",
-  "themes": {
-    "default": {
-      "name": "Default",
-      "scheme": "dark",
-      "vars": {
-        "bg": "#0f1624",
-        "bg-layers": "none",
-        "ink": "#e8edf7",
-        "muted": "#8d9ab4",
-        "line": "#2a3654",
-        "card": "#17213a",
-        "card2": "#1d2a48",
-        "acc": "#8be3b8",
-        "on-acc": "#06231a",
-        "l0": "#222d49",
-        "l1": "#1f5a43",
-        "l2": "#2a8a62",
-        "l3": "#43b988",
-        "l4": "#8be3b8",
-        "on-l1": "#e8edf7",
-        "on-l2": "#ffffff",
-        "on-l3": "#06231a",
-        "on-l4": "#06231a",
-        "font": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
-        "radius": "12px"
-      }
-    },
-    "sakura": {
-      "name": "Sakura",
-      "scheme": "light",
-      "vars": {
-        "bg": "#fff1f5",
-        "bg-layers": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23f2a0bd' opacity='.35'%3E%3Cpath d='M30 40c8-14 24-12 24 2-6 12-20 14-24-2z' transform='rotate(25 40 45)'/%3E%3Cpath d='M150 30c8-14 24-12 24 2-6 12-20 14-24-2z' transform='rotate(-30 160 35)'/%3E%3Cpath d='M90 120c8-14 24-12 24 2-6 12-20 14-24-2z' transform='rotate(70 100 125)'/%3E%3Cpath d='M180 170c8-14 24-12 24 2-6 12-20 14-24-2z' transform='rotate(10 190 175)'/%3E%3Cpath d='M20 180c8-14 24-12 24 2-6 12-20 14-24-2z' transform='rotate(-60 30 185)'/%3E%3C/g%3E%3C/svg%3E\"), radial-gradient(circle at 8% 0%, rgba(255,182,206,.65), transparent 42%), radial-gradient(circle at 96% 100%, rgba(255,205,222,.8), transparent 45%)",
-        "ink": "#4a2a3a",
-        "muted": "#9a6b80",
-        "line": "#f2c9d8",
-        "card": "#ffffff",
-        "card2": "#ffe7ef",
-        "acc": "#d9487a",
-        "on-acc": "#ffffff",
-        "l0": "#f8e3ea",
-        "l1": "#f8c4d6",
-        "l2": "#f294b4",
-        "l3": "#e2608f",
-        "l4": "#b3305f",
-        "on-l1": "#4a2a3a",
-        "on-l2": "#4a2a3a",
-        "on-l3": "#ffffff",
-        "on-l4": "#ffffff",
-        "font": "ui-rounded,'Hiragino Maru Gothic ProN',Quicksand,'Segoe UI',system-ui,sans-serif",
-        "radius": "18px"
-      }
-    },
-    "spiderman": {
-      "name": "Spider-Man",
-      "scheme": "dark",
-      "vars": {
-        "bg": "#040C1B",
-        "bg-layers": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M0 0L420 420M0 0L300 420M0 0L420 300M0 0L130 420M0 0L420 130M0 0L0 420M0 0L420 0'/%3E%3Cpath d='M60 0Q50 50 0 60M120 0Q100 100 0 120M190 0Q160 160 0 190M270 0Q220 220 0 270M360 0Q290 290 0 360'/%3E%3C/svg%3E\") top left / 420px no-repeat, radial-gradient(ellipse at 100% 0%, rgba(228,43,47,.30), transparent 50%), radial-gradient(ellipse at 0% 100%, rgba(24,80,225,.34), transparent 55%)",
-        "ink": "#EBEEF2",
-        "muted": "#9EA0A3",
-        "line": "#293140",
-        "card": "#0B1425",
-        "card2": "#111929",
-        "acc": "#E42B2F",
-        "on-acc": "#F8FBFF",
-        "l0": "#111929",
-        "l1": "#1141BD",
-        "l2": "#573A8E",
-        "l3": "#C02E4A",
-        "l4": "#FA3C41",
-        "on-l1": "#EBEEF2",
-        "on-l2": "#FFFFFF",
-        "on-l3": "#FFFFFF",
-        "on-l4": "#FFFFFF",
-        "font": "'Cabin','Segoe UI',system-ui,sans-serif",
-        "radius": "4px",
-        "blk": "62%"
-      },
-      "fontUrl": "https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;700&display=swap",
-      "bgImages": [
-        "img/spider01.jpg",
-        "img/spider02.jpg",
-        "img/spider03.jpg",
-        "img/spider04.jpg"
-      ],
-      "bgDim": 0.78,
-      "tileImage": "img/spider-tile.png"
-    },
-    "batman": {
-      "name": "Batman",
-      "scheme": "dark",
-      "vars": {
-        "bg": "#0a0a0b",
-        "bg-layers": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath fill='%23f5c518' fill-opacity='.09' d='M100 22L108 34Q120 30 126 38Q150 20 190 28Q176 40 172 58Q158 50 150 58Q140 48 128 60Q116 52 100 78Q84 52 72 60Q60 48 50 58Q42 50 28 58Q24 40 10 28Q50 20 74 38Q80 30 92 34Z'/%3E%3C/svg%3E\") top 14px center / 230px no-repeat, radial-gradient(ellipse at 50% -10%, rgba(245,197,24,.2), transparent 55%)",
-        "ink": "#e8e8e8",
-        "muted": "#8b8b8b",
-        "line": "#2a2a2d",
-        "card": "#151517",
-        "card2": "#1f1f22",
-        "acc": "#f5c518",
-        "on-acc": "#0a0a0b",
-        "l0": "#1d1d20",
-        "l1": "#4a4012",
-        "l2": "#8a7414",
-        "l3": "#c9a517",
-        "l4": "#ffd83a",
-        "on-l1": "#e8e8e8",
-        "on-l2": "#ffffff",
-        "on-l3": "#0a0a0b",
-        "on-l4": "#0a0a0b",
-        "font": "'Arial Narrow','Helvetica Neue',Arial,system-ui,sans-serif",
-        "radius": "4px"
-      }
-    },
-    "ironman": {
-      "name": "Iron Man",
-      "scheme": "dark",
-      "vars": {
-        "bg": "#130506",
-        "bg-layers": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='%237fe7ff' stroke-opacity='.2' stroke-width='2'%3E%3Ccircle cx='180' cy='180' r='150'/%3E%3Ccircle cx='180' cy='180' r='112' stroke-dasharray='10 8'/%3E%3Ccircle cx='180' cy='180' r='70'/%3E%3Ccircle cx='180' cy='180' r='28' fill='%237fe7ff' fill-opacity='.14'/%3E%3Cpath d='M180 30v40M180 290v40M30 180h40M290 180h40M74 74l28 28M258 258l28 28M286 74l-28 28M102 258l-28 28'/%3E%3C/svg%3E\") right -70px bottom -70px / 360px no-repeat, radial-gradient(circle at 88% 100%, rgba(127,231,255,.18), transparent 42%), linear-gradient(160deg, #1d0709 0%, #2c0c10 55%, #130506 100%)",
-        "ink": "#f6ecd9",
-        "muted": "#b79a86",
-        "line": "#4a1f1f",
-        "card": "#240d0f",
-        "card2": "#331316",
-        "acc": "#f2b632",
-        "on-acc": "#1a0709",
-        "l0": "#2b1214",
-        "l1": "#6a1b1f",
-        "l2": "#a8222a",
-        "l3": "#d93a32",
-        "l4": "#f2b632",
-        "on-l1": "#f6ecd9",
-        "on-l2": "#ffffff",
-        "on-l3": "#ffffff",
-        "on-l4": "#1a0709",
-        "font": "'Arial Narrow','Helvetica Neue',Arial,system-ui,sans-serif",
-        "radius": "6px"
-      }
+/* Loads themes.json and applies the chosen theme as CSS variables.
+   Choose a theme with ?theme=sakura in the address, or cfTheme.set("sakura").
+   The choice is remembered in the browser. */
+(function () {
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var data = null, current = null;
+
+  function apply(id) {
+    if (!data) return;
+    var t = data.themes[id] || data.themes[data["default"]];
+    if (!t) return;
+    var root = document.documentElement;
+    Object.keys(t.vars).forEach(function (k) { root.style.setProperty("--" + k, t.vars[k]); });
+    root.style.colorScheme = t.scheme || "dark";
+    if (t.fontUrl) {
+      var fl = document.getElementById("cf-theme-font");
+      if (!fl) { fl = document.createElement("link"); fl.id = "cf-theme-font"; fl.rel = "stylesheet"; document.head.appendChild(fl); }
+      if (fl.getAttribute("href") !== t.fontUrl) fl.setAttribute("href", t.fontUrl);
+    }
+    root.setAttribute("data-theme", data.themes[id] ? id : data["default"]);
+    exposeToTailwind(t);
+    setBackdrop(t);
+    if (t.tileImage) { root.style.setProperty("--tile-img", 'url("' + t.tileImage + '")'); root.setAttribute("data-tile", "img"); }
+    else { root.style.removeProperty("--tile-img"); root.removeAttribute("data-tile"); }
+  }
+
+  /* Optional rotating background photos: a theme lists them in "bgImages" */
+  var slideTimer = null;
+  function setBackdrop(t) {
+    if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+    var old = document.getElementById("cf-bg");
+    if (old) old.remove();
+    if (!t.bgImages || !t.bgImages.length) return;
+    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { setBackdrop(t); }, { once: true }); return; }
+    var box = document.createElement("div");
+    box.id = "cf-bg";
+    box.setAttribute("aria-hidden", "true");
+    box.style.setProperty("--dim", t.bgDim != null ? t.bgDim : 0.8);
+    t.bgImages.forEach(function (src, i) {
+      var im = document.createElement("img");
+      im.src = src; im.alt = ""; im.decoding = "async";
+      if (i === 0) im.className = "on";
+      box.appendChild(im);
+    });
+    document.body.insertBefore(box, document.body.firstChild);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (t.bgImages.length > 1 && !reduce) {
+      var n = 0, imgs = box.querySelectorAll("img");
+      slideTimer = setInterval(function () {
+        imgs[n].className = ""; n = (n + 1) % imgs.length; imgs[n].className = "on";
+      }, 9000);
     }
   }
-}
+
+  /* Lets Tailwind classes use the theme: bg-bg, text-ink, bg-heat-3, border-line, bg-acc ... */
+  function exposeToTailwind() {
+    if (typeof window.tailwind === "undefined") return;
+    var c = {};
+    ["bg","ink","muted","line","card","card2","acc"].forEach(function (k) { c[k] = "var(--" + k + ")"; });
+    c["heat"] = { 0: "var(--l0)", 1: "var(--l1)", 2: "var(--l2)", 3: "var(--l3)", 4: "var(--l4)" };
+    window.tailwind.config = { corePlugins: { preflight: false }, theme: { extend: { colors: c, borderRadius: { theme: "var(--radius)" }, fontFamily: { theme: "var(--font)" } } } };
+  }
+
+  var api = {
+    id: function () { return current || new URLSearchParams(location.search).get("theme") || ls("cf_theme") || (data && data["default"]) || "default"; },
+    list: function () { return data ? Object.keys(data.themes).map(function (k) { return { id: k, name: data.themes[k].name }; }) : []; },
+    set: function (id) { current = id; ls("cf_theme", id); apply(id); document.dispatchEvent(new CustomEvent("cf-theme", { detail: id })); },
+    ready: null
+  };
+  window.cfTheme = api;
+
+  api.ready = fetch("themes.json").then(function (r) { return r.json(); }).then(function (j) {
+    data = j; apply(api.id()); return api;
+  }).catch(function () { return api; });
+})();
