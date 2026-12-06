@@ -18,6 +18,7 @@ html,body{overflow:hidden}
 
 </style></head><body>
 <div id="app"></div>
+<button type="button" class="rf" id="rf" aria-label="Refresh data" title="Refresh">&#8635;</button>
 <script>
 /* Set your Codeforces handle here (or open the page with ?handle=yourhandle) */
 const HANDLE = "";
@@ -85,5 +86,6 @@ async function boot(){
   try{await main()}catch(e){setup("Could not load: "+e.message+" — handle:")}
 }
 boot();
+$("#rf").onclick=async()=>{if(!handle)return;const b=$("#rf");b.disabled=true;b.classList.add("spin");try{await main()}catch(e){}b.disabled=false;b.classList.remove("spin")};
 setInterval(()=>{if(handle&&document.visibilityState!=="hidden")main().catch(()=>{})},10*60*1000);
 </script></body></html>
