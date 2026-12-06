@@ -19,7 +19,7 @@ A problem counts once, on the day of your first accepted submission. Later accep
 Pick one of these:
 
 1. **In the link (easiest):** add `?handle=yourhandle` to the page address.
-   `https://YOUR-USERNAME.github.io/REPO-NAME/cf-heatmap.html?handle=yourhandle`
+   `https://levi-0071.github.io/cf-pages/cf-heatmap.html?handle=yourhandle`
 2. **In the file:** edit the `HANDLE` line near the top of the script in each file.
    ```js
    const HANDLE = "yourhandle";
@@ -28,13 +28,15 @@ Pick one of these:
 
 ## Host on GitHub Pages
 
-1. Put the three `.html` files in a **public** repository.
+1. Put the three `.html` files in a **public** repository (this one is `levi-0071/cf-pages`).
 2. Go to **Settings → Pages**.
 3. Set Source to **Deploy from a branch**, choose branch `main` and folder `/ (root)`, then save.
 4. After a minute or two, the pages are available at:
-   - `https://YOUR-USERNAME.github.io/REPO-NAME/cf-heatmap.html`
-   - `https://YOUR-USERNAME.github.io/REPO-NAME/cf-rating.html`
-   - `https://YOUR-USERNAME.github.io/REPO-NAME/cf-latest.html`
+   - `https://levi-0071.github.io/cf-pages/cf-heatmap.html`
+   - `https://levi-0071.github.io/cf-pages/cf-rating.html`
+   - `https://levi-0071.github.io/cf-pages/cf-latest.html`
+
+Open the live pages: [heatmap](https://levi-0071.github.io/cf-pages/cf-heatmap.html) · [rating](https://levi-0071.github.io/cf-pages/cf-rating.html) · [latest solved](https://levi-0071.github.io/cf-pages/cf-latest.html)
 
 After you change a file, the live page can take about a minute to update.
 
