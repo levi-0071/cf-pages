@@ -12,6 +12,11 @@
     var root = document.documentElement;
     Object.keys(t.vars).forEach(function (k) { root.style.setProperty("--" + k, t.vars[k]); });
     root.style.colorScheme = t.scheme || "dark";
+    if (t.fontUrl) {
+      var fl = document.getElementById("cf-theme-font");
+      if (!fl) { fl = document.createElement("link"); fl.id = "cf-theme-font"; fl.rel = "stylesheet"; document.head.appendChild(fl); }
+      if (fl.getAttribute("href") !== t.fontUrl) fl.setAttribute("href", t.fontUrl);
+    }
     root.setAttribute("data-theme", data.themes[id] ? id : data["default"]);
     exposeToTailwind(t);
   }
