@@ -87,7 +87,8 @@
         "img/spider03.jpg",
         "img/spider04.jpg"
       ],
-      "bgDim": 0.78
+      "bgDim": 0.78,
+      "tileImage": "img/spider-tile.png"
     },
     "batman": {
       "name": "Batman",
