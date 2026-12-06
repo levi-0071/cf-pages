@@ -4,24 +4,25 @@
 <meta charset="utf-8">
 <title>Codeforces dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="theme.css">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="theme.js"></script>
 <style>
-:root{--bg:#0f1624;--ink:#e8edf7;--muted:#8d9ab4;--line:#2a3654;--card:#17213a;--card2:#1d2a48;--acc:#8be3b8;--l0:#222d49;--l1:#1f5a43;--l2:#2a8a62;--l3:#43b988;--l4:#8be3b8;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{min-height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{height:auto;min-height:100%}
 .wrap{max-width:980px;margin:0 auto;padding:18px 16px 28px;min-height:100vh;display:flex;flex-direction:column;gap:16px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
 h1{margin:0;font-size:26px;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:14px;margin-top:2px}
 .me{display:flex;gap:8px;align-items:center}
+.me select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .me input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:170px}
-.me button{font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;border:0;background:var(--acc);color:#06231a;cursor:pointer}
+.me button{font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;border:0;background:var(--acc);color:var(--on-acc);cursor:pointer}
 .me input:focus-visible,.me button:focus-visible,.tile:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #info{display:flex;gap:22px;flex-wrap:wrap;min-height:44px}
 #info div b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 #info div span{font-size:12px;color:var(--muted)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1}
-.tile{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:inherit;text-decoration:none;min-height:190px}
+.tile{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--radius) + 4px);padding:16px;color:inherit;text-decoration:none;min-height:190px}
 .tile:hover{background:var(--card2)}
 .tile svg{width:100%;height:72px;display:block}
 .tile h2{margin:0;font-size:18px}
@@ -46,6 +47,7 @@ footer{color:var(--muted);font-size:12px}
       <div class="sub">Pick a view. Your handle is passed to each page.</div>
     </div>
     <div class="me">
+      <select id="theme" aria-label="Theme" hidden></select>
       <input id="h" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Codeforces handle" aria-label="Codeforces handle">
       <button id="save" type="button">Save</button>
     </div>
@@ -67,8 +69,8 @@ footer{color:var(--muted);font-size:12px}
         <rect x="0" y="48" width="160" height="24" fill="#808080" opacity=".25"/>
         <rect x="0" y="30" width="160" height="18" fill="#008000" opacity=".25"/>
         <rect x="0" y="12" width="160" height="18" fill="#03a89e" opacity=".25"/>
-        <polyline fill="none" stroke="#e8edf7" stroke-width="2.5" stroke-linejoin="round" points="6,60 28,54 46,58 68,44 88,48 110,34 130,38 154,20"/>
-        <circle cx="154" cy="20" r="4" fill="#03d3c4" stroke="#0f1624" stroke-width="1.5"/>
+        <polyline fill="none" style="stroke:var(--ink)" stroke-width="2.5" stroke-linejoin="round" points="6,60 28,54 46,58 68,44 88,48 110,34 130,38 154,20"/>
+        <circle cx="154" cy="20" r="4" fill="#03d3c4" style="stroke:var(--bg)" stroke-width="1.5"/>
       </svg>
       <h2>Rating</h2>
       <p>Your rating across every rated contest. Tap a point for details.</p>
@@ -77,9 +79,9 @@ footer{color:var(--muted);font-size:12px}
     <a class="tile" id="t-latest" href="cf-latest.html">
       <svg viewBox="0 0 160 72" aria-hidden="true">
         <text x="2" y="44" font-size="38" font-weight="800" fill="#2eb82e" font-family="system-ui,sans-serif">1300</text>
-        <rect x="2" y="54" width="44" height="14" rx="7" fill="#222d49"/>
-        <rect x="52" y="54" width="34" height="14" rx="7" fill="#222d49"/>
-        <rect x="92" y="54" width="52" height="14" rx="7" fill="#222d49"/>
+        <rect x="2" y="54" width="44" height="14" rx="7" style="fill:var(--l0)"/>
+        <rect x="52" y="54" width="34" height="14" rx="7" style="fill:var(--l0)"/>
+        <rect x="92" y="54" width="52" height="14" rx="7" style="fill:var(--l0)"/>
       </svg>
       <h2>Latest solved</h2>
       <p>The last problem you solved, with its rating, tags and a link.</p>
@@ -87,7 +89,7 @@ footer{color:var(--muted);font-size:12px}
     </a>
   </nav>
 
-  <footer>Data comes from the public Codeforces API.</footer>
+  <footer class="text-muted text-xs">Data comes from the public Codeforces API.</footer>
 </div>
 
 <script>
@@ -117,8 +119,12 @@ function ratingColor(r){
 })();
 
 function links(){
-  const q = handle ? "?handle=" + encodeURIComponent(handle) : "";
-  PAGES.forEach(p => { $("#t-"+p).href = "cf-"+p+".html" + q; });
+  const p = new URLSearchParams();
+  if(handle) p.set("handle", handle);
+  const th = window.cfTheme && cfTheme.id();
+  if(th && th !== "default") p.set("theme", th);
+  const q = p.toString() ? "?" + p.toString() : "";
+  PAGES.forEach(x => { $("#t-"+x).href = "cf-"+x+".html" + q; });
 }
 
 async function info(){
@@ -145,6 +151,14 @@ $("#h").value = handle;
 $("#save").onclick = () => { const v = $("#h").value.trim(); if(v){ handle = v; ls("cf_handle", v); apply(); } };
 $("#h").onkeydown = (e) => { if(e.key === "Enter") $("#save").click(); };
 apply();
+(window.cfTheme ? cfTheme.ready : Promise.resolve(null)).then(api => {
+  if(!api || !api.list().length) return;
+  const sel = $("#theme");
+  sel.innerHTML = api.list().map(t => '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
+  sel.value = api.id(); sel.hidden = false;
+  sel.onchange = () => { api.set(sel.value); links(); };
+  links();
+});
 </script>
 </body>
 </html>
