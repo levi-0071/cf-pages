@@ -41,7 +41,7 @@ button,input,select{font-family:inherit}
 /* Spider-Man: light uppercase headings, skewed red-gradient buttons, red-to-blue accents */
 [data-theme="spiderman"] h1,[data-theme="spiderman"] h2{font-weight:500;letter-spacing:.08em;text-transform:uppercase}
 [data-theme="spiderman"] .pbtn,[data-theme="spiderman"] .sbtn.p,[data-theme="spiderman"] .setup button,[data-theme="spiderman"] .open,[data-theme="spiderman"] #save{
-  background:linear-gradient(189.8deg,#ea1d22 -4%,#640204 104%);color:#F8FBFF;text-transform:uppercase;letter-spacing:.14em;
+  background:linear-gradient(189.8deg,#e8164b -4%,#640204 104%);color:#F8FBFF;text-transform:uppercase;letter-spacing:.14em;
   box-shadow:0 8px 24px rgba(0,0,0,.6);transform:skewX(-7deg)}
 [data-theme="spiderman"] .pl[aria-pressed="true"]{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset}
 
