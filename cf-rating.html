@@ -1,16 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Codeforces rating</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <style>
-:root{--ink:#e8edf7;--muted:#8d9ab4;--line:#2a3654;--card:rgba(255,255,255,.06);--l0:#222d49;--l1:#1f5a43;--l2:#2a8a62;--l3:#43b988;--l4:#8be3b8;--acc:#8be3b8;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:#0f1624;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-#app{height:100%;padding:10px 14px}
-.msg{color:var(--muted);text-align:center;padding:30px;font-size:15px}
-.setup{height:100%;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-.setup input{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.setup button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--acc);color:#06231a;font-weight:700;cursor:pointer}
-.who{position:fixed;right:10px;bottom:4px;font-size:10px;color:var(--muted);background:none;border:0;cursor:pointer}
+html,body{overflow:hidden}
 
 #app{display:flex;flex-direction:column;gap:6px}
 .top{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
@@ -19,7 +13,7 @@ html,body{height:100%;margin:0;background:#0f1624;color:var(--ink);font-family:s
 .k span{font-size:11px;color:var(--muted)}
 #chart{flex:1;min-height:0;position:relative}
 svg{width:100%;height:100%;display:block;touch-action:manipulation}
-#tip{position:absolute;pointer-events:none;background:#17213a;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;max-width:260px;display:none}
+#tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;max-width:260px;display:none}
 #tip b{display:block}
 #tip span{color:var(--muted)}
 
@@ -89,10 +83,10 @@ function draw(){
   const X=t=>pl+(L.length===1?w/2:(t-t0)/(t1-t0)*w),Y=v=>pt+(hi-v)/(hi-lo)*h;
   let s='<svg viewBox="0 0 '+W+" "+Hh+'" id="svg">';
   BANDS.forEach(b=>{const a=Math.max(b[0],lo),z=Math.min(b[1],hi);if(z>a)s+='<rect x="'+pl+'" y="'+Y(z)+'" width="'+w+'" height="'+(Y(a)-Y(z))+'" fill="'+b[2]+'" opacity=".22"/>'});
-  for(let v=Math.ceil(lo/200)*200;v<=hi;v+=200)s+='<line x1="'+pl+'" x2="'+(pl+w)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#fff" opacity=".08"/><text x="'+(pl-5)+'" y="'+(Y(v)+4)+'" fill="#8d9ab4" font-size="10" text-anchor="end">'+v+"</text>";
-  const yrs=new Set();L.forEach(c=>{const y=new Date(c.ratingUpdateTimeSeconds*1000).getFullYear();if(!yrs.has(y)){yrs.add(y);const x=Math.max(pl+10,X(c.ratingUpdateTimeSeconds));s+='<text x="'+x+'" y="'+(Hh-6)+'" fill="#8d9ab4" font-size="10" text-anchor="middle">'+y+"</text>"}});
-  s+='<polyline fill="none" stroke="#e8edf7" stroke-width="2" stroke-linejoin="round" points="'+L.map(c=>X(c.ratingUpdateTimeSeconds)+","+Y(c.newRating)).join(" ")+'"/>';
-  L.forEach((c,i)=>{s+='<circle cx="'+X(c.ratingUpdateTimeSeconds)+'" cy="'+Y(c.newRating)+'" r="'+(i===L.length-1?5:3)+'" fill="'+rc(c.newRating)+'" stroke="#0f1624" stroke-width="1.5"/>'});
+  for(let v=Math.ceil(lo/200)*200;v<=hi;v+=200)s+='<line x1="'+pl+'" x2="'+(pl+w)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" style="stroke:var(--ink)" opacity=".1"/><text x="'+(pl-5)+'" y="'+(Y(v)+4)+'" style="fill:var(--muted)" font-size="10" text-anchor="end">'+v+"</text>";
+  const yrs=new Set();L.forEach(c=>{const y=new Date(c.ratingUpdateTimeSeconds*1000).getFullYear();if(!yrs.has(y)){yrs.add(y);const x=Math.max(pl+10,X(c.ratingUpdateTimeSeconds));s+='<text x="'+x+'" y="'+(Hh-6)+'" style="fill:var(--muted)" font-size="10" text-anchor="middle">'+y+"</text>"}});
+  s+='<polyline fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-linejoin="round" points="'+L.map(c=>X(c.ratingUpdateTimeSeconds)+","+Y(c.newRating)).join(" ")+'"/>';
+  L.forEach((c,i)=>{s+='<circle cx="'+X(c.ratingUpdateTimeSeconds)+'" cy="'+Y(c.newRating)+'" r="'+(i===L.length-1?5:3)+'" fill="'+rc(c.newRating)+'" style="stroke:var(--bg)" stroke-width="1.5"/>'});
   s+="</svg><div id=\"tip\"></div>";
   box.innerHTML=s;
   box.onclick=e=>{
