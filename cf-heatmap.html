@@ -1,421 +1,113 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Coding calendar</title>
+<html lang="en"><head><meta charset="utf-8"><title>Codeforces rating</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
 <style>
 html,body{overflow:hidden}
-#app{display:flex;flex-direction:column;gap:8px}
-.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.nb,.ibtn{height:36px;border-radius:calc(var(--radius) - 4px);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.nb{width:40px;font-size:20px}
-.ibtn{padding:0 12px;font-size:13px;font-weight:700}
-.nb:disabled{opacity:.3;cursor:default}
-.top select{font-size:18px;font-weight:800;background:transparent;color:var(--ink);border:0;appearance:none;-webkit-appearance:none;padding:4px 6px}
-.top select option{color:#000}
-.plats{display:flex;gap:6px}
-.pl{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
-.pl i{width:10px;height:10px;border-radius:50%;background:var(--pc);opacity:.35}
-.pl[aria-pressed="true"]{color:var(--ink);border-color:var(--pc)}
-.pl[aria-pressed="true"] i{opacity:1}
-.pl.err::after{content:"!";color:#ff8a8a;font-weight:800}
-.stats{margin-left:auto;display:flex;gap:14px;align-items:baseline}
-.stats b{font-size:17px;font-weight:800;margin-right:3px;font-variant-numeric:tabular-nums}
-.stats span{font-size:11px;color:var(--muted)}
-.cal{flex:1;min-height:0;display:flex;flex-direction:column}
-.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.dow span{font-size:10px;color:var(--muted);text-align:center;padding-bottom:2px}
-.grid{flex:1;min-height:0;grid-template-rows:repeat(6,1fr)}
-.cell{position:relative;border:0;border-radius:calc(var(--radius) - 6px);background:var(--l0);color:var(--muted);min-height:0;cursor:pointer;text-align:left;padding:0}
-.cell.empty{background:transparent;cursor:default;pointer-events:none}
-.cell[data-l="1"]{background:var(--l1);color:var(--on-l1)}
-.cell[data-l="2"]{background:var(--l2);color:var(--on-l2)}
-.cell[data-l="3"]{background:var(--l3);color:var(--on-l3)}
-.cell[data-l="4"]{background:var(--l4);color:var(--on-l4)}
-.cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
-.dn{position:absolute;top:3px;left:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
-.dots{position:absolute;top:4px;right:5px;display:flex;gap:2px}
-.dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px var(--bg)}
-.cnts{position:absolute;right:4px;bottom:3px;display:flex;gap:3px}
-.chip{border-radius:6px;padding:0 5px;font-size:10px;line-height:15px;font-weight:800;background:var(--pc);color:var(--pf)}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:var(--muted)}
-.legend{display:flex;align-items:center;gap:4px}
-.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.hint{color:var(--muted)}
 
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
-.md{width:100%;max-width:480px;max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--radius) + 4px);padding:16px}
-.md h2{margin:0;font-size:18px}
-.mh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
-.x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
-.sec{margin:14px 0 6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:calc(var(--radius) - 6px);background:rgba(127,127,127,.13);margin-bottom:5px}
-.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
-.row small{color:var(--muted);display:block;font-size:11px}
-.row.done .t{text-decoration:line-through;opacity:.6}
-.bar{width:4px;align-self:stretch;border-radius:3px;background:var(--pc)}
-.rt{min-width:38px;font-weight:800;font-size:13px}
-.row a{color:inherit;text-decoration:none}
-.pbtn{width:100%;padding:11px;border-radius:calc(var(--radius) - 4px);border:0;background:var(--acc);color:var(--on-acc);font-weight:800;font-size:14px;cursor:pointer;margin-top:8px}
-.sbtn{padding:9px 14px;border-radius:calc(var(--radius) - 4px);border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}
-.sbtn.p{background:var(--acc);color:var(--on-acc);border:0}
-.del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 6px}
-form.f{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.f label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-.f input[type=text],.f input[type=time],.fi{font-size:16px;padding:9px 10px;border-radius:calc(var(--radius) - 4px);border:1px solid var(--line);background:rgba(127,127,127,.1);color:var(--ink);width:100%}
-.seg{display:flex;gap:6px}
-.seg label{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:9px;border:1px solid var(--line);border-radius:calc(var(--radius) - 4px);color:var(--ink);font-size:14px;cursor:pointer;position:relative}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label:has(input:checked){border-color:var(--acc);background:rgba(127,127,127,.15);font-weight:700}
-.seg label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
-.sw{display:flex;gap:10px}
-.sw label{flex-direction:row;cursor:pointer;position:relative}
-.sw input{position:absolute;opacity:0;pointer-events:none}
-.sw span{width:26px;height:26px;border-radius:50%;background:var(--c);display:block;box-shadow:0 0 0 2px var(--card)}
-.sw input:checked+span{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
-.sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:4px}
-.btns{display:flex;gap:8px;justify-content:flex-end}
-.st{font-size:12px;color:var(--muted);margin:2px 0 8px}
-.st b{color:var(--ink)}
-.ta{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Consolas,monospace}
-@media (max-height:480px) and (orientation:landscape){
-  #app{padding:6px 10px;gap:5px}.nb,.ibtn{height:30px}.pl{padding:4px 9px}
-  .dn{font-size:11px;top:2px}.chip{line-height:13px;font-size:9px}.foot{display:none}
-}
-</style>
-</head>
-<body>
+#app{display:flex;flex-direction:column;gap:6px}
+.top{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.top h1{margin:0;font-size:16px}
+.k b{font-size:22px;font-weight:800;margin-right:4px}
+.k span{font-size:11px;color:var(--muted)}
+#chart{flex:1;min-height:0;position:relative}
+svg{width:100%;height:100%;display:block;touch-action:manipulation}
+#tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;max-width:260px;display:none}
+#tip b{display:block}
+#tip span{color:var(--muted)}
+
+</style></head><body>
 <div id="app"></div>
-<div id="modal" hidden></div>
-
+<button type="button" class="rf" id="rf" aria-label="Refresh data" title="Refresh">&#8635;</button>
 <script>
-/* ---- Optional: set your usernames here, or use the gear button, or ?handle=&lc=&cc= in the address ---- */
-const USERS = { cf: "", lc: "", cc: "" };
+/* Set your Codeforces handle here (or open the page with ?handle=yourhandle) */
+const HANDLE = "";
 
-/* LeetCode and CodeChef have no official public API that a web page can call, so these use free
-   community services. They are tried in order. Replace or add your own if one goes down.
-   {u} is replaced with the username. */
-const LC_ENDPOINTS = [
-  "https://alfa-leetcode-api.onrender.com/{u}/calendar",
-  "https://leetcode-api-pied.vercel.app/user/{u}/calendar"
-];
-const CC_ENDPOINTS = [
-  "https://codechef-stats-api-two.vercel.app/heatmap/{u}?view=all"
-];
-
-const $ = (s) => document.querySelector(s);
-const pad = (n) => String(n).padStart(2, "0");
-const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function ls(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
-const dk = (d) => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const PLAT = {
-  cf: { name:"Codeforces", short:"CF", color:"#4f8cff", fg:"#ffffff" },
-  lc: { name:"LeetCode",   short:"LC", color:"#ffa116", fg:"#1a1a1a" },
-  cc: { name:"CodeChef",   short:"CC", color:"#b4764a", fg:"#ffffff" }
-};
-const COLORS = ["#ff5a5f","#ffb020","#3ddc97","#4da3ff","#c77dff"];
-
-/*P*/
-function findCal(o, depth){
-  depth = depth || 0;
-  if(!o || typeof o !== "object" || depth > 4) return null;
-  if("submissionCalendar" in o){
-    let c = o.submissionCalendar;
-    if(typeof c === "string"){ try{ c = JSON.parse(c); }catch(e){ return null; } }
-    return c && typeof c === "object" ? c : null;
+const $=s=>document.querySelector(s), app=$("#app"), pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function rc(r){return !r?"#8d9ab4":r<1200?"#9a9a9a":r<1400?"#2eb82e":r<1600?"#03d3c4":r<1900?"#5b8cff":r<2100?"#d05bd0":r<2400?"#ff9f2e":"#ff5252"}
+const dk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+let handle=new URLSearchParams(location.search).get("handle")||HANDLE||ls("cf_handle")||"";
+async function cf(method){
+  const r=await fetch("https://codeforces.com/api/"+method+"?handle="+encodeURIComponent(handle));
+  const d=await r.json();
+  if(d.status!=="OK")throw new Error(d.comment||"API error");
+  return d.result;
+}
+async function cfCached(method){
+  const key="cf_"+method+"_"+handle;
+  try{const d=await cf(method);ls(key,JSON.stringify(d));return {data:d,off:false}}
+  catch(e){const c=ls(key);if(c){try{return {data:JSON.parse(c),off:true}}catch(_){}}throw e}
+}
+function setup(msg){
+  app.innerHTML='<div class="setup"><span>'+esc(msg||"Codeforces handle:")+'</span><input id="h" autocapitalize="off" spellcheck="false" value="'+esc(handle)+'"><button id="go">Load</button></div>';
+  const go=()=>{const v=$("#h").value.trim();if(v){handle=v;ls("cf_handle",v);boot()}};
+  $("#go").onclick=go;$("#h").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+function firstSolves(subs){
+  const f=new Map();
+  for(const s of subs){
+    if(s.verdict!=="OK"||!s.problem||s.problem.contestId===undefined)continue;
+    const p=s.problem,k=p.contestId+"-"+p.index,c=f.get(k);
+    if(!c||s.creationTimeSeconds<c.time)f.set(k,{name:p.name,rating:p.rating||0,tags:p.tags||[],time:s.creationTimeSeconds,
+      url:(p.contestId>=100000?"https://codeforces.com/gym/":"https://codeforces.com/contest/")+p.contestId+"/problem/"+p.index});
   }
-  const ks = Object.keys(o);
-  if(ks.length && ks.every(k => /^\d{9,11}$/.test(k))) return o;
-  for(const k of ks){ const r = findCal(o[k], depth+1); if(r) return r; }
-  return null;
+  const a=[...f.values()].sort((x,y)=>x.time-y.time);
+  a.forEach(p=>p.day=dk(new Date(p.time*1000)));
+  return a;
 }
-function lcToDays(c){
-  const out = {};
-  for(const k in c){
-    const d = new Date(Number(k)*1000);
-    const key = d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());
-    out[key] = (out[key]||0) + Number(c[k]||0);
-  }
-  return out;
-}
-function ccToDays(j){
-  const arr = j && (j.heatMap || (j.data && j.data.heatMap));
-  if(!Array.isArray(arr)) throw new Error("unexpected response");
-  const out = {};
-  for(const e of arr){
-    const p = String(e.date).split("-");
-    if(p.length !== 3) continue;
-    const key = p[0]+"-"+pad(+p[1])+"-"+pad(+p[2]);
-    out[key] = (out[key]||0) + Number(e.value||0);
-  }
-  return out;
-}
-/*P-END*/
+function whoBtn(off){return '<button class="who" id="who">'+esc(handle)+(off?" (offline)":"")+"</button>"}
+function bindWho(){const w=$("#who");if(w)w.onclick=()=>setup("")}
 
-async function getJSON(url){ const r = await fetch(url); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }
-async function tryAll(list, u){
-  let last;
-  for(const t of list){ try{ return await getJSON(t.replace("{u}", encodeURIComponent(u))); }catch(e){ last = e; } }
-  throw last || new Error("no endpoint");
+let R={list:[],off:false};
+async function main(){
+  const r=await cfCached("user.rating");
+  R.list=r.data;R.off=r.off;
+  if(!R.list.length){app.innerHTML='<div class="msg">No rated contests yet for '+esc(handle)+".</div>"+whoBtn(R.off);bindWho();return}
+  render();
 }
-
-/* ---------- state ---------- */
-const qp = new URLSearchParams(location.search);
-const users = {
-  cf: qp.get("handle") || USERS.cf || ls("cf_handle") || "",
-  lc: qp.get("lc")     || USERS.lc || ls("lc_user")   || "",
-  cc: qp.get("cc")     || USERS.cc || ls("cc_user")   || ""
-};
-if(qp.get("handle")) ls("cf_handle", users.cf);
-if(qp.get("lc")) ls("lc_user", users.lc);
-if(qp.get("cc")) ls("cc_user", users.cc);
-
-let enabled = { cf:true, lc:true, cc:true };
-try{ Object.assign(enabled, JSON.parse(ls("cal_enabled")||"{}")); }catch(e){}
-let events = {};
-try{ events = JSON.parse(ls("cf_events")||"{}") || {}; }catch(e){ events = {}; }
-const data = { cf:{}, lc:{}, cc:{} };
-const status = { cf:"none", lc:"none", cc:"none" };
-const msg = { cf:"", lc:"", cc:"" };
-let cfProbs = {};
-const now0 = new Date();
-const curKey = now0.getFullYear()*12 + now0.getMonth();
-const S = { key: curKey, min: curKey, max: curKey + 12 };
-let M = { day:null, form:false, settings:false };
-let refreshing = false, updated = "";
-
-function saveEvents(){ ls("cf_events", JSON.stringify(events)); }
-function recalcRange(){
-  let mn = curKey;
-  const scan = (k) => { const y = +k.slice(0,4), m = +k.slice(5,7)-1; if(y>2000) mn = Math.min(mn, y*12+m); };
-  for(const p in data) for(const k in data[p]) scan(k);
-  for(const k in events) if((events[k]||[]).length) scan(k);
-  S.min = mn;
-}
-
-/* ---------- loading ---------- */
-async function loadCF(u){
-  const r = await getJSON("https://codeforces.com/api/user.status?handle="+encodeURIComponent(u));
-  if(r.status !== "OK") throw new Error(r.comment || "API error");
-  const first = new Map();
-  for(const s of r.result){
-    if(s.verdict !== "OK" || !s.problem || s.problem.contestId === undefined) continue;
-    const p = s.problem, k = p.contestId+"-"+p.index, c = first.get(k);
-    if(!c || s.creationTimeSeconds < c.time) first.set(k, {
-      name:p.name, rating:p.rating||0, time:s.creationTimeSeconds,
-      url:(p.contestId>=100000?"https://codeforces.com/gym/":"https://codeforces.com/contest/")+p.contestId+"/problem/"+p.index
-    });
-  }
-  const days = {}, probs = {};
-  for(const p of first.values()){
-    const k = dk(new Date(p.time*1000));
-    days[k] = (days[k]||0)+1;
-    (probs[k] = probs[k]||[]).push(p);
-  }
-  return { days, probs };
-}
-async function loadLC(u){
-  const c = findCal(await tryAll(LC_ENDPOINTS, u));
-  if(!c) throw new Error("no calendar in response");
-  return { days: lcToDays(c) };
-}
-async function loadCC(u){ return { days: ccToDays(await tryAll(CC_ENDPOINTS, u)) }; }
-const LOADERS = { cf:loadCF, lc:loadLC, cc:loadCC };
-
-async function loadPlat(p){
-  const u = users[p];
-  if(!u){ data[p] = {}; if(p==="cf") cfProbs = {}; status[p] = "none"; msg[p] = ""; return; }
-  const key = "cal_cache_"+p+"_"+u;
-  try{
-    const res = await LOADERS[p](u);
-    data[p] = res.days; if(p==="cf") cfProbs = res.probs;
-    ls(key, JSON.stringify(res)); status[p] = "ok"; msg[p] = "";
-  }catch(e){
-    if(Object.keys(data[p]).length){ status[p] = "off"; msg[p] = "kept previous data ("+e.message+")"; return; }
-    const c = ls(key);
-    if(c){ try{ const res = JSON.parse(c); data[p] = res.days; if(p==="cf") cfProbs = res.probs||{}; status[p] = "off"; msg[p] = "showing saved copy ("+e.message+")"; return; }catch(_){} }
-    data[p] = {}; status[p] = "err"; msg[p] = e.message;
-  }
-}
-async function refreshAll(){
-  if(refreshing) return;
-  refreshing = true; render();
-  try{ await loadAll(); }finally{
-    refreshing = false;
-    updated = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
-    render();
-  }
-}
-async function loadAll(){
-  await Promise.all(Object.keys(PLAT).map(p => loadPlat(p).then(() => { recalcRange(); render(); if(M.settings) showModal(); })));
-}
-
-/* ---------- calendar ---------- */
-function levelFor(n){ return n===0?0 : n===1?1 : n===2?2 : n<=4?3 : 4; }
-function counts(k){ const o = {}; for(const p in PLAT) if(enabled[p] && data[p][k]) o[p] = data[p][k]; return o; }
-
+const BANDS=[[0,1200,"#808080"],[1200,1400,"#008000"],[1400,1600,"#03a89e"],[1600,1900,"#0000ff"],[1900,2100,"#a0a"],[2100,2400,"#ff8c00"],[2400,4000,"#f00"]];
 function render(){
-  const key = S.key, y = Math.floor(key/12), m = key%12, pre = y+"-"+pad(m+1)+"-";
-  const days = new Date(y,m+1,0).getDate(), lead = (new Date(y,m,1).getDay()+6)%7, today = dk(new Date());
-  let total = 0, active = 0, best = 0, evCount = 0, cells = "";
-  for(let i=0;i<lead;i++) cells += '<div class="cell empty"></div>';
-  for(let d=1; d<=days; d++){
-    const k = pre+pad(d), c = counts(k);
-    const n = Object.values(c).reduce((a,b)=>a+b, 0);
-    const evs = events[k] || [];
-    total += n; if(n) active++; best = Math.max(best, n); evCount += evs.length;
-    const chips = Object.keys(c).map(p => '<span class="chip" style="--pc:'+PLAT[p].color+';--pf:'+PLAT[p].fg+'">'+c[p]+'</span>').join("");
-    const dots = evs.slice(0,3).map(e => '<i class="dot" style="background:'+esc(e.color)+'"></i>').join("");
-    cells += '<button type="button" class="cell'+(k===today?" today":"")+'" data-l="'+levelFor(n)+'" data-d="'+k+'" aria-label="'+d+" "+MON[m]+": "+n+" solved, "+evs.length+' events">'+
-      '<span class="dn">'+d+'</span>'+(dots?'<span class="dots">'+dots+'</span>':"")+(chips?'<span class="cnts">'+chips+'</span>':"")+'</button>';
-  }
-  let opts = "";
-  for(let k=S.max; k>=S.min; k--) opts += '<option value="'+k+'"'+(k===key?" selected":"")+'>'+MON[k%12]+" "+Math.floor(k/12)+'</option>';
-  const plats = Object.keys(PLAT).map(p =>
-    '<button type="button" class="pl'+(status[p]==="err"?" err":"")+'" data-p="'+p+'" aria-pressed="'+(enabled[p]?"true":"false")+'" style="--pc:'+PLAT[p].color+'" title="'+esc(PLAT[p].name+(msg[p]?": "+msg[p]:status[p]==="none"?": no username set":""))+'"><i></i>'+PLAT[p].short+'</button>').join("");
-  const noUsers = !users.cf && !users.lc && !users.cc;
-  $("#app").innerHTML =
-    '<div class="top"><button type="button" class="nb" id="pv" aria-label="Previous month"'+(key<=S.min?" disabled":"")+'>‹</button>'+
-    '<select id="ms" aria-label="Choose month">'+opts+'</select>'+
-    '<button type="button" class="nb" id="nx" aria-label="Next month"'+(key>=S.max?" disabled":"")+'>›</button>'+
-    '<button type="button" class="ibtn" id="td">Today</button><div class="plats">'+plats+'</div>'+
-    '<div class="stats"><div><b>'+total+'</b><span>solved</span></div><div><b>'+active+'</b><span>active days</span></div><div><b>'+evCount+'</b><span>events</span></div></div>'+
-    '<button type="button" class="ibtn" id="rf" aria-label="Refresh data" title="Refresh data"'+(refreshing?" disabled":"")+'>'+(refreshing?"…":"↻")+'</button>'+
-    '<button type="button" class="ibtn" id="gear" aria-label="Settings">⚙</button></div>'+
-    '<div class="cal"><div class="dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="grid">'+cells+'</div></div>'+
-    '<div class="foot"><span class="hint">'+(noUsers?"Tap ⚙ to add your usernames. ":"")+'Tap a day to see details or add an event.'+(updated?" Updated "+updated+".":"")+'</span>'+
-    '<div class="legend">Less <i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i> More</div></div>';
-  const go = (k) => { S.key = k; render(); };
-  $("#pv").onclick = () => go(key-1);
-  $("#nx").onclick = () => go(key+1);
-  $("#ms").onchange = (e) => go(+e.target.value);
-  $("#td").onclick = () => go(curKey);
-  $("#rf").onclick = refreshAll;
-  $("#gear").onclick = () => { M = { day:null, form:false, settings:true }; showModal(); };
-  document.querySelectorAll(".pl").forEach(b => b.onclick = () => { enabled[b.dataset.p] = !enabled[b.dataset.p]; ls("cal_enabled", JSON.stringify(enabled)); render(); });
-  document.querySelectorAll(".cell[data-d]").forEach(c => c.onclick = () => { M = { day:c.dataset.d, form:false, settings:false }; showModal(); });
+  const L=R.list,cur=L[L.length-1].newRating,mx=Math.max(...L.map(c=>c.newRating)),mn=Math.min(...L.map(c=>c.newRating));
+  app.innerHTML='<div class="top"><h1>Codeforces rating</h1><div class="k"><b style="color:'+rc(cur)+'">'+cur+'</b><span>current</span></div><div class="k"><b>'+mx+'</b><span>max</span></div><div class="k"><b>'+L.length+'</b><span>contests</span></div></div><div id="chart"></div>'+whoBtn(R.off);
+  bindWho();draw();
 }
-
-/* ---------- modal ---------- */
-function showModal(){
-  const root = $("#modal");
-  if(!M.day && !M.settings){ root.hidden = true; root.innerHTML = ""; return; }
-  root.hidden = false;
-  root.innerHTML = '<div class="ov" id="ov"><div class="md" role="dialog" aria-modal="true" aria-label="'+(M.settings?"Settings":"Day details")+'">'+(M.settings ? settingsHTML() : dayHTML())+'</div></div>';
-  bindModal();
-  const f = root.querySelector("#etitle"); if(f) f.focus();
-}
-function closeModal(){ M = { day:null, form:false, settings:false }; showModal(); }
-
-function dayHTML(){
-  const k = M.day, dt = new Date(k+"T00:00:00");
-  let h = '<div class="mh"><h2>'+esc(dt.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</h2><button type="button" class="x" id="cl" aria-label="Close">×</button></div>';
-  h += '<div class="sec">Solved</div>';
-  let any = false;
-  for(const p in PLAT){
-    const n = data[p][k]; if(!n) continue; any = true;
-    h += '<div class="row"><span class="chip" style="--pc:'+PLAT[p].color+';--pf:'+PLAT[p].fg+'">'+PLAT[p].short+'</span><span class="grow">'+n+(p==="cf"?" problem"+(n>1?"s":"")+" solved":" submission"+(n>1?"s":""))+'</span></div>';
-    if(p==="cf") for(const q of (cfProbs[k]||[]).slice().sort((a,b)=>b.time-a.time))
-      h += '<div class="row"><span class="rt">'+(q.rating||"–")+'</span><a class="grow" href="'+q.url+'" target="_blank" rel="noopener">'+esc(q.name)+'</a></div>';
-  }
-  if(!any) h += '<div class="st">Nothing recorded for this day.</div>';
-  h += '<div class="sec">Events &amp; reminders</div>';
-  const evs = events[k] || [];
-  if(!evs.length) h += '<div class="st">No events yet.</div>';
-  evs.forEach(e => {
-    h += '<div class="row'+(e.done?" done":"")+'" style="--pc:'+esc(e.color)+'"><span class="bar"></span>'+
-      '<input type="checkbox" data-done="'+esc(e.id)+'" aria-label="Mark done"'+(e.done?" checked":"")+'>'+
-      '<span class="grow"><span class="t">'+(e.type==="reminder"?"🔔 ":"📌 ")+esc(e.title)+'</span>'+(e.time?'<small>'+esc(e.time)+'</small>':"")+'</span>'+
-      '<button type="button" class="del" data-del="'+esc(e.id)+'" aria-label="Delete">✕</button></div>';
-  });
-  if(M.form){
-    h += '<form class="f" id="ef"><div class="seg" role="radiogroup" aria-label="Type">'+
-      '<label><input type="radio" name="type" value="event" checked>📌 Event</label><label><input type="radio" name="type" value="reminder">🔔 Reminder</label></div>'+
-      '<label>Title<input type="text" id="etitle" name="title" maxlength="80" required autocomplete="off" placeholder="What is it?"></label>'+
-      '<label>Time (optional)<input type="time" name="time"></label>'+
-      '<div class="sw" role="radiogroup" aria-label="Colour">'+COLORS.map((c,i)=>'<label><input type="radio" name="color" value="'+c+'"'+(i===0?" checked":"")+'><span style="--c:'+c+'"></span></label>').join("")+'</div>'+
-      '<div class="btns"><button type="button" class="sbtn" id="ecancel">Cancel</button><button type="submit" class="sbtn p">Save</button></div></form>';
-  } else {
-    h += '<button type="button" class="pbtn" id="add">+ Add event or reminder</button>';
-  }
-  return h;
-}
-
-function settingsHTML(){
-  const stTxt = (p) => status[p]==="ok" ? "connected" : status[p]==="off" ? "offline, "+msg[p] : status[p]==="err" ? "failed: "+msg[p] : "not set";
-  let h = '<div class="mh"><h2>Settings</h2><button type="button" class="x" id="cl" aria-label="Close">×</button></div>';
-  h += '<form class="f" id="sf">';
-  for(const p in PLAT) h += '<label>'+PLAT[p].name+' username<input class="fi" type="text" name="'+p+'" value="'+esc(users[p])+'" autocapitalize="off" autocorrect="off" spellcheck="false"></label><div class="st"><b>'+PLAT[p].short+'</b> '+esc(stTxt(p))+'</div>';
-  h += '<div class="btns"><button type="submit" class="sbtn p">Save &amp; reload</button></div></form>';
-  h += '<div class="sec">Back up events</div><div class="st">Events are stored in this browser only. Copy this text to keep a backup, or paste a backup here and import it (it is merged with what you have).</div>';
-  h += '<textarea class="fi ta" id="bk" aria-label="Events backup">'+esc(JSON.stringify(events))+'</textarea><div class="btns" style="margin-top:8px"><button type="button" class="sbtn" id="imp">Import</button></div><div class="st" id="impmsg"></div>';
-  return h;
-}
-
-function bindModal(){
-  const root = $("#modal");
-  $("#ov").onclick = (e) => { if(e.target.id === "ov") closeModal(); };
-  const cl = $("#cl"); if(cl) cl.onclick = closeModal;
-  const add = $("#add"); if(add) add.onclick = () => { M.form = true; showModal(); };
-  const ca = $("#ecancel"); if(ca) ca.onclick = () => { M.form = false; showModal(); };
-  const ef = $("#ef");
-  if(ef) ef.onsubmit = (e) => {
-    e.preventDefault();
-    const f = new FormData(ef), title = String(f.get("title")||"").trim();
-    if(!title) return;
-    const ev = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), type: f.get("type")||"event", title, time: f.get("time")||"", color: f.get("color")||COLORS[0], done:false };
-    (events[M.day] = events[M.day] || []).push(ev);
-    events[M.day].sort((a,b) => (a.time||"99:99").localeCompare(b.time||"99:99"));
-    saveEvents(); recalcRange(); M.form = false; render(); showModal();
-  };
-  root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
-    events[M.day] = (events[M.day]||[]).filter(e => e.id !== b.dataset.del);
-    if(!events[M.day].length) delete events[M.day];
-    saveEvents(); render(); showModal();
-  });
-  root.querySelectorAll("[data-done]").forEach(c => c.onchange = () => {
-    const e = (events[M.day]||[]).find(x => x.id === c.dataset.done);
-    if(e){ e.done = c.checked; saveEvents(); showModal(); }
-  });
-  const sf = $("#sf");
-  if(sf) sf.onsubmit = (e) => {
-    e.preventDefault();
-    const f = new FormData(sf);
-    users.cf = String(f.get("cf")||"").trim(); users.lc = String(f.get("lc")||"").trim(); users.cc = String(f.get("cc")||"").trim();
-    ls("cf_handle", users.cf); ls("lc_user", users.lc); ls("cc_user", users.cc);
-    closeModal(); loadAll();
-  };
-  const imp = $("#imp");
-  if(imp) imp.onclick = () => {
-    const out = $("#impmsg");
-    try{
-      const j = JSON.parse($("#bk").value);
-      if(!j || typeof j !== "object" || Array.isArray(j)) throw new Error("not an events object");
-      let added = 0;
-      for(const k in j){
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(j[k])) continue;
-        const have = new Set((events[k]||[]).map(e => e.id));
-        for(const e of j[k]){
-          if(!e || !e.id || !e.title || have.has(e.id)) continue;
-          (events[k] = events[k]||[]).push({ id:String(e.id), type:e.type==="reminder"?"reminder":"event", title:String(e.title).slice(0,80), time:String(e.time||""), color:/^#[0-9a-fA-F]{6}$/.test(e.color)?e.color:COLORS[0], done:!!e.done });
-          added++;
-        }
-      }
-      saveEvents(); recalcRange(); render();
-      out.textContent = "Imported "+added+" new item"+(added===1?"":"s")+".";
-    }catch(err){ out.textContent = "Could not import: "+err.message; }
+function draw(){
+  const box=$("#chart");if(!box)return;
+  const W=box.clientWidth,Hh=box.clientHeight,L=R.list;
+  const mx=Math.max(...L.map(c=>c.newRating)),mn=Math.min(...L.map(c=>c.newRating));
+  const lo=Math.floor((mn-100)/100)*100,hi=Math.ceil((mx+100)/100)*100;
+  const pl=38,pr=10,pt=6,pb=22,w=W-pl-pr,h=Hh-pt-pb;
+  const t0=L[0].ratingUpdateTimeSeconds,t1=L[L.length-1].ratingUpdateTimeSeconds||t0+1;
+  const X=t=>pl+(L.length===1?w/2:(t-t0)/(t1-t0)*w),Y=v=>pt+(hi-v)/(hi-lo)*h;
+  let s='<svg viewBox="0 0 '+W+" "+Hh+'" id="svg">';
+  BANDS.forEach(b=>{const a=Math.max(b[0],lo),z=Math.min(b[1],hi);if(z>a)s+='<rect x="'+pl+'" y="'+Y(z)+'" width="'+w+'" height="'+(Y(a)-Y(z))+'" fill="'+b[2]+'" opacity=".22"/>'});
+  for(let v=Math.ceil(lo/200)*200;v<=hi;v+=200)s+='<line x1="'+pl+'" x2="'+(pl+w)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" style="stroke:var(--ink)" opacity=".1"/><text x="'+(pl-5)+'" y="'+(Y(v)+4)+'" style="fill:var(--muted)" font-size="10" text-anchor="end">'+v+"</text>";
+  const yrs=new Set();L.forEach(c=>{const y=new Date(c.ratingUpdateTimeSeconds*1000).getFullYear();if(!yrs.has(y)){yrs.add(y);const x=Math.max(pl+10,X(c.ratingUpdateTimeSeconds));s+='<text x="'+x+'" y="'+(Hh-6)+'" style="fill:var(--muted)" font-size="10" text-anchor="middle">'+y+"</text>"}});
+  s+='<polyline fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-linejoin="round" points="'+L.map(c=>X(c.ratingUpdateTimeSeconds)+","+Y(c.newRating)).join(" ")+'"/>';
+  L.forEach((c,i)=>{s+='<circle cx="'+X(c.ratingUpdateTimeSeconds)+'" cy="'+Y(c.newRating)+'" r="'+(i===L.length-1?5:3)+'" fill="'+rc(c.newRating)+'" style="stroke:var(--bg)" stroke-width="1.5"/>'});
+  s+="</svg><div id=\"tip\"></div>";
+  box.innerHTML=s;
+  box.onclick=e=>{
+    const rect=box.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top;
+    let bi=0,bd=1e9;L.forEach((c,i)=>{const d=Math.hypot(X(c.ratingUpdateTimeSeconds)-px,Y(c.newRating)-py);if(d<bd){bd=d;bi=i}});
+    const c=L[bi],tip=$("#tip"),ch=c.newRating-c.oldRating;
+    tip.innerHTML="<b>"+esc(c.contestName)+"</b><span>"+new Date(c.ratingUpdateTimeSeconds*1000).toLocaleDateString()+" · rank "+c.rank+"</span><br>"+c.oldRating+" → <b style=\"display:inline;color:"+rc(c.newRating)+"\">"+c.newRating+"</b> ("+(ch>=0?"+":"")+ch+")";
+    tip.style.display="block";
+    const tx=Math.min(Math.max(8,px-110),W-270),ty=py>Hh/2?py-80:py+14;
+    tip.style.left=tx+"px";tip.style.top=Math.max(0,ty)+"px";
   };
 }
-document.addEventListener("keydown", (e) => { if(e.key === "Escape" && !$("#modal").hidden) closeModal(); });
+window.addEventListener("resize",()=>{if(R.list.length)draw()});
 
-recalcRange();
-render();
-refreshAll();
-setInterval(() => { if(document.visibilityState !== "hidden") refreshAll(); }, 15*60*1000);
-</script>
-</body>
-</html>
+async function boot(){
+  if(!handle){setup("");return}
+  app.innerHTML='<div class="msg">Loading…</div>';
+  try{await main()}catch(e){setup("Could not load: "+e.message+" — handle:")}
+}
+boot();
+$("#rf").onclick=async()=>{if(!handle)return;const b=$("#rf");b.disabled=true;b.classList.add("spin");try{await main()}catch(e){}b.disabled=false;b.classList.remove("spin")};
+setInterval(()=>{if(handle&&document.visibilityState!=="hidden")main().catch(()=>{})},10*60*1000);
+</script></body></html>
