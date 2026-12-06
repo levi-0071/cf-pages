@@ -20,6 +20,8 @@
     root.setAttribute("data-theme", data.themes[id] ? id : data["default"]);
     exposeToTailwind(t);
     setBackdrop(t);
+    if (t.tileImage) { root.style.setProperty("--tile-img", 'url("' + t.tileImage + '")'); root.setAttribute("data-tile", "img"); }
+    else { root.style.removeProperty("--tile-img"); root.removeAttribute("data-tile"); }
   }
 
   /* Optional rotating background photos: a theme lists them in "bgImages" */
