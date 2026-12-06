@@ -105,6 +105,32 @@
         "font": "'Arial Narrow','Helvetica Neue',Arial,system-ui,sans-serif",
         "radius": "4px"
       }
+    },
+    "ironman": {
+      "name": "Iron Man",
+      "scheme": "dark",
+      "vars": {
+        "bg": "#130506",
+        "bg-layers": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='%237fe7ff' stroke-opacity='.2' stroke-width='2'%3E%3Ccircle cx='180' cy='180' r='150'/%3E%3Ccircle cx='180' cy='180' r='112' stroke-dasharray='10 8'/%3E%3Ccircle cx='180' cy='180' r='70'/%3E%3Ccircle cx='180' cy='180' r='28' fill='%237fe7ff' fill-opacity='.14'/%3E%3Cpath d='M180 30v40M180 290v40M30 180h40M290 180h40M74 74l28 28M258 258l28 28M286 74l-28 28M102 258l-28 28'/%3E%3C/svg%3E\") right -70px bottom -70px / 360px no-repeat, radial-gradient(circle at 88% 100%, rgba(127,231,255,.18), transparent 42%), linear-gradient(160deg, #1d0709 0%, #2c0c10 55%, #130506 100%)",
+        "ink": "#f6ecd9",
+        "muted": "#b79a86",
+        "line": "#4a1f1f",
+        "card": "#240d0f",
+        "card2": "#331316",
+        "acc": "#f2b632",
+        "on-acc": "#1a0709",
+        "l0": "#2b1214",
+        "l1": "#6a1b1f",
+        "l2": "#a8222a",
+        "l3": "#d93a32",
+        "l4": "#f2b632",
+        "on-l1": "#f6ecd9",
+        "on-l2": "#ffffff",
+        "on-l3": "#ffffff",
+        "on-l4": "#1a0709",
+        "font": "'Arial Narrow','Helvetica Neue',Arial,system-ui,sans-serif",
+        "radius": "6px"
+      }
     }
   }
 }
