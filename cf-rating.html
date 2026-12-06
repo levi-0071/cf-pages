@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Codeforces rating</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#e8edf7;--muted:#8d9ab4;--line:#2a3654;--card:rgba(255,255,255,.06);--l0:#222d49;--l1:#1f5a43;--l2:#2a8a62;--l3:#43b988;--l4:#8be3b8;--acc:#8be3b8;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0f1624;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;padding:10px 14px}
+.msg{color:var(--muted);text-align:center;padding:30px;font-size:15px}
+.setup{height:100%;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.setup input{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.setup button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--acc);color:#06231a;font-weight:700;cursor:pointer}
+.who{position:fixed;right:10px;bottom:4px;font-size:10px;color:var(--muted);background:none;border:0;cursor:pointer}
+
+#app{display:flex;flex-direction:column;gap:6px}
+.top{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.top h1{margin:0;font-size:16px}
+.k b{font-size:22px;font-weight:800;margin-right:4px}
+.k span{font-size:11px;color:var(--muted)}
+#chart{flex:1;min-height:0;position:relative}
+svg{width:100%;height:100%;display:block;touch-action:manipulation}
+#tip{position:absolute;pointer-events:none;background:#17213a;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;max-width:260px;display:none}
+#tip b{display:block}
+#tip span{color:var(--muted)}
+
+</style></head><body>
+<div id="app"></div>
+<script>
+/* Set your Codeforces handle here (or open the page with ?handle=yourhandle) */
+const HANDLE = "";
+
+const $=s=>document.querySelector(s), app=$("#app"), pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function rc(r){return !r?"#8d9ab4":r<1200?"#9a9a9a":r<1400?"#2eb82e":r<1600?"#03d3c4":r<1900?"#5b8cff":r<2100?"#d05bd0":r<2400?"#ff9f2e":"#ff5252"}
+const dk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+let handle=new URLSearchParams(location.search).get("handle")||HANDLE||ls("cf_handle")||"";
+async function cf(method){
+  const r=await fetch("https://codeforces.com/api/"+method+"?handle="+encodeURIComponent(handle));
+  const d=await r.json();
+  if(d.status!=="OK")throw new Error(d.comment||"API error");
+  return d.result;
+}
+async function cfCached(method){
+  const key="cf_"+method+"_"+handle;
+  try{const d=await cf(method);ls(key,JSON.stringify(d));return {data:d,off:false}}
+  catch(e){const c=ls(key);if(c){try{return {data:JSON.parse(c),off:true}}catch(_){}}throw e}
+}
+function setup(msg){
+  app.innerHTML='<div class="setup"><span>'+esc(msg||"Codeforces handle:")+'</span><input id="h" autocapitalize="off" spellcheck="false" value="'+esc(handle)+'"><button id="go">Load</button></div>';
+  const go=()=>{const v=$("#h").value.trim();if(v){handle=v;ls("cf_handle",v);boot()}};
+  $("#go").onclick=go;$("#h").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+function firstSolves(subs){
+  const f=new Map();
+  for(const s of subs){
+    if(s.verdict!=="OK"||!s.problem||s.problem.contestId===undefined)continue;
+    const p=s.problem,k=p.contestId+"-"+p.index,c=f.get(k);
+    if(!c||s.creationTimeSeconds<c.time)f.set(k,{name:p.name,rating:p.rating||0,tags:p.tags||[],time:s.creationTimeSeconds,
+      url:(p.contestId>=100000?"https://codeforces.com/gym/":"https://codeforces.com/contest/")+p.contestId+"/problem/"+p.index});
+  }
+  const a=[...f.values()].sort((x,y)=>x.time-y.time);
+  a.forEach(p=>p.day=dk(new Date(p.time*1000)));
+  return a;
+}
+function whoBtn(off){return '<button class="who" id="who">'+esc(handle)+(off?" (offline)":"")+"</button>"}
+function bindWho(){const w=$("#who");if(w)w.onclick=()=>setup("")}
+
+let R={list:[],off:false};
+async function main(){
+  const r=await cfCached("user.rating");
+  R.list=r.data;R.off=r.off;
+  if(!R.list.length){app.innerHTML='<div class="msg">No rated contests yet for '+esc(handle)+".</div>"+whoBtn(R.off);bindWho();return}
+  render();
+}
+const BANDS=[[0,1200,"#808080"],[1200,1400,"#008000"],[1400,1600,"#03a89e"],[1600,1900,"#0000ff"],[1900,2100,"#a0a"],[2100,2400,"#ff8c00"],[2400,4000,"#f00"]];
+function render(){
+  const L=R.list,cur=L[L.length-1].newRating,mx=Math.max(...L.map(c=>c.newRating)),mn=Math.min(...L.map(c=>c.newRating));
+  app.innerHTML='<div class="top"><h1>Codeforces rating</h1><div class="k"><b style="color:'+rc(cur)+'">'+cur+'</b><span>current</span></div><div class="k"><b>'+mx+'</b><span>max</span></div><div class="k"><b>'+L.length+'</b><span>contests</span></div></div><div id="chart"></div>'+whoBtn(R.off);
+  bindWho();draw();
+}
+function draw(){
+  const box=$("#chart");if(!box)return;
+  const W=box.clientWidth,Hh=box.clientHeight,L=R.list;
+  const mx=Math.max(...L.map(c=>c.newRating)),mn=Math.min(...L.map(c=>c.newRating));
+  const lo=Math.floor((mn-100)/100)*100,hi=Math.ceil((mx+100)/100)*100;
+  const pl=38,pr=10,pt=6,pb=22,w=W-pl-pr,h=Hh-pt-pb;
+  const t0=L[0].ratingUpdateTimeSeconds,t1=L[L.length-1].ratingUpdateTimeSeconds||t0+1;
+  const X=t=>pl+(L.length===1?w/2:(t-t0)/(t1-t0)*w),Y=v=>pt+(hi-v)/(hi-lo)*h;
+  let s='<svg viewBox="0 0 '+W+" "+Hh+'" id="svg">';
+  BANDS.forEach(b=>{const a=Math.max(b[0],lo),z=Math.min(b[1],hi);if(z>a)s+='<rect x="'+pl+'" y="'+Y(z)+'" width="'+w+'" height="'+(Y(a)-Y(z))+'" fill="'+b[2]+'" opacity=".22"/>'});
+  for(let v=Math.ceil(lo/200)*200;v<=hi;v+=200)s+='<line x1="'+pl+'" x2="'+(pl+w)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#fff" opacity=".08"/><text x="'+(pl-5)+'" y="'+(Y(v)+4)+'" fill="#8d9ab4" font-size="10" text-anchor="end">'+v+"</text>";
+  const yrs=new Set();L.forEach(c=>{const y=new Date(c.ratingUpdateTimeSeconds*1000).getFullYear();if(!yrs.has(y)){yrs.add(y);const x=Math.max(pl+10,X(c.ratingUpdateTimeSeconds));s+='<text x="'+x+'" y="'+(Hh-6)+'" fill="#8d9ab4" font-size="10" text-anchor="middle">'+y+"</text>"}});
+  s+='<polyline fill="none" stroke="#e8edf7" stroke-width="2" stroke-linejoin="round" points="'+L.map(c=>X(c.ratingUpdateTimeSeconds)+","+Y(c.newRating)).join(" ")+'"/>';
+  L.forEach((c,i)=>{s+='<circle cx="'+X(c.ratingUpdateTimeSeconds)+'" cy="'+Y(c.newRating)+'" r="'+(i===L.length-1?5:3)+'" fill="'+rc(c.newRating)+'" stroke="#0f1624" stroke-width="1.5"/>'});
+  s+="</svg><div id=\"tip\"></div>";
+  box.innerHTML=s;
+  box.onclick=e=>{
+    const rect=box.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top;
+    let bi=0,bd=1e9;L.forEach((c,i)=>{const d=Math.hypot(X(c.ratingUpdateTimeSeconds)-px,Y(c.newRating)-py);if(d<bd){bd=d;bi=i}});
+    const c=L[bi],tip=$("#tip"),ch=c.newRating-c.oldRating;
+    tip.innerHTML="<b>"+esc(c.contestName)+"</b><span>"+new Date(c.ratingUpdateTimeSeconds*1000).toLocaleDateString()+" · rank "+c.rank+"</span><br>"+c.oldRating+" → <b style=\"display:inline;color:"+rc(c.newRating)+"\">"+c.newRating+"</b> ("+(ch>=0?"+":"")+ch+")";
+    tip.style.display="block";
+    const tx=Math.min(Math.max(8,px-110),W-270),ty=py>Hh/2?py-80:py+14;
+    tip.style.left=tx+"px";tip.style.top=Math.max(0,ty)+"px";
+  };
+}
+window.addEventListener("resize",()=>{if(R.list.length)draw()});
+
+async function boot(){
+  if(!handle){setup("");return}
+  app.innerHTML='<div class="msg">Loading…</div>';
+  try{await main()}catch(e){setup("Could not load: "+e.message+" — handle:")}
+}
+boot();
+setInterval(()=>{if(handle&&document.visibilityState!=="hidden")main().catch(()=>{})},10*60*1000);
+</script></body></html>

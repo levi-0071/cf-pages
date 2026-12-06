@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Latest solved</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#e8edf7;--muted:#8d9ab4;--line:#2a3654;--card:rgba(255,255,255,.06);--l0:#222d49;--l1:#1f5a43;--l2:#2a8a62;--l3:#43b988;--l4:#8be3b8;--acc:#8be3b8;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0f1624;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;padding:10px 14px}
+.msg{color:var(--muted);text-align:center;padding:30px;font-size:15px}
+.setup{height:100%;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.setup input{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.setup button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--acc);color:#06231a;font-weight:700;cursor:pointer}
+.who{position:fixed;right:10px;bottom:4px;font-size:10px;color:var(--muted);background:none;border:0;cursor:pointer}
+
+#app{display:flex;align-items:center;justify-content:center}
+.card{width:100%;max-width:760px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center}
+.big{font-size:clamp(44px,14vh,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.big small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:6px}
+.name{font-size:clamp(20px,7vh,34px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.when{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px}
+.open{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:9px;background:var(--acc);color:#06231a;font-weight:700;text-decoration:none;font-size:14px}
+
+</style></head><body>
+<div id="app"></div>
+<script>
+/* Set your Codeforces handle here (or open the page with ?handle=yourhandle) */
+const HANDLE = "";
+
+const $=s=>document.querySelector(s), app=$("#app"), pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function rc(r){return !r?"#8d9ab4":r<1200?"#9a9a9a":r<1400?"#2eb82e":r<1600?"#03d3c4":r<1900?"#5b8cff":r<2100?"#d05bd0":r<2400?"#ff9f2e":"#ff5252"}
+const dk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+let handle=new URLSearchParams(location.search).get("handle")||HANDLE||ls("cf_handle")||"";
+async function cf(method){
+  const r=await fetch("https://codeforces.com/api/"+method+"?handle="+encodeURIComponent(handle));
+  const d=await r.json();
+  if(d.status!=="OK")throw new Error(d.comment||"API error");
+  return d.result;
+}
+async function cfCached(method){
+  const key="cf_"+method+"_"+handle;
+  try{const d=await cf(method);ls(key,JSON.stringify(d));return {data:d,off:false}}
+  catch(e){const c=ls(key);if(c){try{return {data:JSON.parse(c),off:true}}catch(_){}}throw e}
+}
+function setup(msg){
+  app.innerHTML='<div class="setup"><span>'+esc(msg||"Codeforces handle:")+'</span><input id="h" autocapitalize="off" spellcheck="false" value="'+esc(handle)+'"><button id="go">Load</button></div>';
+  const go=()=>{const v=$("#h").value.trim();if(v){handle=v;ls("cf_handle",v);boot()}};
+  $("#go").onclick=go;$("#h").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+function firstSolves(subs){
+  const f=new Map();
+  for(const s of subs){
+    if(s.verdict!=="OK"||!s.problem||s.problem.contestId===undefined)continue;
+    const p=s.problem,k=p.contestId+"-"+p.index,c=f.get(k);
+    if(!c||s.creationTimeSeconds<c.time)f.set(k,{name:p.name,rating:p.rating||0,tags:p.tags||[],time:s.creationTimeSeconds,
+      url:(p.contestId>=100000?"https://codeforces.com/gym/":"https://codeforces.com/contest/")+p.contestId+"/problem/"+p.index});
+  }
+  const a=[...f.values()].sort((x,y)=>x.time-y.time);
+  a.forEach(p=>p.day=dk(new Date(p.time*1000)));
+  return a;
+}
+function whoBtn(off){return '<button class="who" id="who">'+esc(handle)+(off?" (offline)":"")+"</button>"}
+function bindWho(){const w=$("#who");if(w)w.onclick=()=>setup("")}
+
+let LS={off:false};
+function ago(t){
+  const s=Math.max(1,Math.floor(Date.now()/1000-t));
+  if(s<3600)return Math.max(1,Math.floor(s/60))+" min ago";
+  if(s<86400)return Math.floor(s/3600)+" h ago";
+  return Math.floor(s/86400)+" days ago";
+}
+async function main(){
+  const r=await cfCached("user.status");
+  const ok=r.data.filter(s=>s.verdict==="OK"&&s.problem&&s.problem.contestId!==undefined);
+  if(!ok.length){app.innerHTML='<div class="msg">No accepted submissions yet for '+esc(handle)+".</div>"+whoBtn(r.off);bindWho();return}
+  const s=ok.reduce((a,b)=>b.creationTimeSeconds>a.creationTimeSeconds?b:a),p=s.problem;
+  const url=(p.contestId>=100000?"https://codeforces.com/gym/":"https://codeforces.com/contest/")+p.contestId+"/problem/"+p.index;
+  const when=new Date(s.creationTimeSeconds*1000);
+  app.innerHTML='<div class="card"><div class="big" style="color:'+rc(p.rating)+'">'+(p.rating||"–")+'<small>rating</small></div><div>'+
+    '<div class="name">'+esc(p.index+". "+p.name)+'</div><div class="when">Solved '+ago(s.creationTimeSeconds)+" · "+esc(when.toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+(s.programmingLanguage?" · "+esc(s.programmingLanguage):"")+"</div>"+
+    '<div class="tags">'+((p.tags||[]).map(t=>"<span>"+esc(t)+"</span>").join("")||"<span>no tags</span>")+'</div><a class="open" href="'+url+'" target="_blank" rel="noopener">Open problem</a></div></div>'+whoBtn(r.off);
+  bindWho();
+}
+
+async function boot(){
+  if(!handle){setup("");return}
+  app.innerHTML='<div class="msg">Loading…</div>';
+  try{await main()}catch(e){setup("Could not load: "+e.message+" — handle:")}
+}
+boot();
+setInterval(()=>{if(handle&&document.visibilityState!=="hidden")main().catch(()=>{})},10*60*1000);
+</script></body></html>
