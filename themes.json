@@ -79,7 +79,14 @@
         "font": "'Cabin','Segoe UI',system-ui,sans-serif",
         "radius": "4px"
       },
-      "fontUrl": "https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;700&display=swap"
+      "fontUrl": "https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;700&display=swap",
+      "bgImages": [
+        "img/spider01.jpg",
+        "img/spider02.jpg",
+        "img/spider03.jpg",
+        "img/spider04.jpg"
+      ],
+      "bgDim": 0.78
     },
     "batman": {
       "name": "Batman",
