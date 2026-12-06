@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Codeforces heatmap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#e8edf7;--muted:#8d9ab4;--line:#2a3654;--card:rgba(255,255,255,.06);--l0:#222d49;--l1:#1f5a43;--l2:#2a8a62;--l3:#43b988;--l4:#8be3b8;--acc:#8be3b8;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0f1624;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;padding:10px 14px}
+.msg{color:var(--muted);text-align:center;padding:30px;font-size:15px}
+.setup{height:100%;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.setup input{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.setup button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--acc);color:#06231a;font-weight:700;cursor:pointer}
+.who{position:fixed;right:10px;bottom:4px;font-size:10px;color:var(--muted);background:none;border:0;cursor:pointer}
+
+#app{display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:10px}
+.top button{width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.top button:disabled{opacity:.3}
+.top h1{margin:0;font-size:16px;flex:1}
+.legend{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.months{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mon{min-width:0;min-height:0;display:flex;flex-direction:column}
+.mon h2{font-size:13px;margin:0 0 4px;display:flex;justify-content:space-between}
+.mon h2 span{color:var(--muted);font-weight:400}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dow span{font-size:9px;color:var(--muted);text-align:center}
+.grid{flex:1;min-height:0;grid-template-rows:repeat(6,1fr);margin-top:2px}
+.cell{border-radius:5px;background:var(--l0);color:var(--muted);font-size:10px;position:relative;padding:1px 3px;display:flex;align-items:flex-end;min-height:0}
+.cell.empty{background:transparent}
+.cell[data-l="1"]{background:var(--l1);color:var(--ink)}
+.cell[data-l="2"]{background:var(--l2);color:#fff}
+.cell[data-l="3"]{background:var(--l3);color:#06231a}
+.cell[data-l="4"]{background:var(--l4);color:#06231a}
+.cell .n{position:absolute;top:0;right:3px;font-weight:800;font-size:11px}
+.cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
+
+</style></head><body>
+<div id="app"></div>
+<script>
+/* Set your Codeforces handle here (or open the page with ?handle=yourhandle) */
+const HANDLE = "";
+
+const $=s=>document.querySelector(s), app=$("#app"), pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function rc(r){return !r?"#8d9ab4":r<1200?"#9a9a9a":r<1400?"#2eb82e":r<1600?"#03d3c4":r<1900?"#5b8cff":r<2100?"#d05bd0":r<2400?"#ff9f2e":"#ff5252"}
+const dk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+let handle=new URLSearchParams(location.search).get("handle")||HANDLE||ls("cf_handle")||"";
+async function cf(method){
+  const r=await fetch("https://codeforces.com/api/"+method+"?handle="+encodeURIComponent(handle));
+  const d=await r.json();
+  if(d.status!=="OK")throw new Error(d.comment||"API error");
+  return d.result;
+}
+async function cfCached(method){
+  const key="cf_"+method+"_"+handle;
+  try{const d=await cf(method);ls(key,JSON.stringify(d));return {data:d,off:false}}
+  catch(e){const c=ls(key);if(c){try{return {data:JSON.parse(c),off:true}}catch(_){}}throw e}
+}
+function setup(msg){
+  app.innerHTML='<div class="setup"><span>'+esc(msg||"Codeforces handle:")+'</span><input id="h" autocapitalize="off" spellcheck="false" value="'+esc(handle)+'"><button id="go">Load</button></div>';
+  const go=()=>{const v=$("#h").value.trim();if(v){handle=v;ls("cf_handle",v);boot()}};
+  $("#go").onclick=go;$("#h").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+function firstSolves(subs){
+  const f=new Map();
+  for(const s of subs){
+    if(s.verdict!=="OK"||!s.problem||s.problem.contestId===undefined)continue;
+    const p=s.problem,k=p.contestId+"-"+p.index,c=f.get(k);
+    if(!c||s.creationTimeSeconds<c.time)f.set(k,{name:p.name,rating:p.rating||0,tags:p.tags||[],time:s.creationTimeSeconds,
+      url:(p.contestId>=100000?"https://codeforces.com/gym/":"https://codeforces.com/contest/")+p.contestId+"/problem/"+p.index});
+  }
+  const a=[...f.values()].sort((x,y)=>x.time-y.time);
+  a.forEach(p=>p.day=dk(new Date(p.time*1000)));
+  return a;
+}
+function whoBtn(off){return '<button class="who" id="who">'+esc(handle)+(off?" (offline)":"")+"</button>"}
+function bindWho(){const w=$("#who");if(w)w.onclick=()=>setup("")}
+
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+let H={cnt:{},minKey:0,maxKey:0,end:0,off:false};
+async function main(){
+  const r=await cfCached("user.status");
+  const solved=firstSolves(r.data);
+  H.cnt={};solved.forEach(p=>H.cnt[p.day]=(H.cnt[p.day]||0)+1);
+  const n=new Date();H.maxKey=n.getFullYear()*12+n.getMonth();
+  if(!H.end||H.end>H.maxKey)H.end=H.maxKey;
+  H.minKey=solved.length?(d=>d.getFullYear()*12+d.getMonth())(new Date(solved[0].time*1000)):H.maxKey;
+  H.off=r.off;render();
+}
+function monthHTML(key){
+  const y=Math.floor(key/12),m=key%12,pre=y+"-"+pad(m+1)+"-",days=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,today=dk(new Date());
+  let total=0,cells="";
+  for(let i=0;i<lead;i++)cells+='<div class="cell empty"></div>';
+  for(let d=1;d<=days;d++){
+    const k=pre+pad(d),n=H.cnt[k]||0;total+=n;
+    const l=n===0?0:n===1?1:n===2?2:n<=4?3:4;
+    cells+='<div class="cell'+(k===today?" today":"")+'" data-l="'+l+'">'+(n?'<span class="n">'+n+"</span>":"")+d+"</div>";
+  }
+  return '<div class="mon"><h2>'+MON[m]+" "+y+"<span>"+total+" solved</span></h2><div class=\"dow\"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class=\"grid\">"+cells+"</div></div>";
+}
+function render(){
+  const e=H.end;
+  app.innerHTML='<div class="top"><button id="pv" '+(e-2<=H.minKey?"disabled":"")+'>‹</button><h1>Codeforces heatmap</h1>'+
+   '<div class="legend">Less <i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i> More</div>'+
+   '<button id="nx" '+(e>=H.maxKey?"disabled":"")+'>›</button></div><div class="months">'+monthHTML(e-2)+monthHTML(e-1)+monthHTML(e)+"</div>"+whoBtn(H.off);
+  $("#pv").onclick=()=>{H.end--;render()};$("#nx").onclick=()=>{H.end++;render()};bindWho();
+}
+
+async function boot(){
+  if(!handle){setup("");return}
+  app.innerHTML='<div class="msg">Loading…</div>';
+  try{await main()}catch(e){setup("Could not load: "+e.message+" — handle:")}
+}
+boot();
+setInterval(()=>{if(handle&&document.visibilityState!=="hidden")main().catch(()=>{})},10*60*1000);
+</script></body></html>
