@@ -19,6 +19,35 @@
     }
     root.setAttribute("data-theme", data.themes[id] ? id : data["default"]);
     exposeToTailwind(t);
+    setBackdrop(t);
+  }
+
+  /* Optional rotating background photos: a theme lists them in "bgImages" */
+  var slideTimer = null;
+  function setBackdrop(t) {
+    if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+    var old = document.getElementById("cf-bg");
+    if (old) old.remove();
+    if (!t.bgImages || !t.bgImages.length) return;
+    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { setBackdrop(t); }, { once: true }); return; }
+    var box = document.createElement("div");
+    box.id = "cf-bg";
+    box.setAttribute("aria-hidden", "true");
+    box.style.setProperty("--dim", t.bgDim != null ? t.bgDim : 0.8);
+    t.bgImages.forEach(function (src, i) {
+      var im = document.createElement("img");
+      im.src = src; im.alt = ""; im.decoding = "async";
+      if (i === 0) im.className = "on";
+      box.appendChild(im);
+    });
+    document.body.insertBefore(box, document.body.firstChild);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (t.bgImages.length > 1 && !reduce) {
+      var n = 0, imgs = box.querySelectorAll("img");
+      slideTimer = setInterval(function () {
+        imgs[n].className = ""; n = (n + 1) % imgs.length; imgs[n].className = "on";
+      }, 9000);
+    }
   }
 
   /* Lets Tailwind classes use the theme: bg-bg, text-ink, bg-heat-3, border-line, bg-acc ... */
