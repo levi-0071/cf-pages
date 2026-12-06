@@ -1,6 +1,6 @@
 # Codeforces pages for PhoneBox
 
-Three small landscape web pages that show your Codeforces stats. They are made to be shown on a phone through a [PhoneBox](#use-in-phonebox) widget, but they also work in any browser.
+Three small landscape web pages, plus an opening page (`index.html`) that links them, that show your Codeforces stats. They are made to be shown on a phone through a [PhoneBox](#use-in-phonebox) widget, but they also work in any browser.
 
 | Page | What it shows |
 | --- | --- |
@@ -49,8 +49,45 @@ After you change a file, the live page can take about a minute to update.
 
 If a page stays blank inside PhoneBox but works in your phone's browser, the widget sandbox is probably blocking requests to Codeforces.
 
+## Themes
+
+The look of every page comes from three shared files that sit next to the pages:
+
+| File | Role |
+| --- | --- |
+| `themes.json` | The themes: Default, Sakura, Spider-Man and Batman. Each one lists colours, the heatmap shades, font, corner radius and a background. |
+| `theme.css` | Shared styles for the pages, written with CSS variables so a theme can change them. |
+| `theme.js` | Loads `themes.json` and applies the chosen theme. |
+
+Choose a theme in one of two ways:
+
+1. Use the theme picker on `index.html`. The choice is remembered and added to the links on that page.
+2. Add `&theme=` to any page address, for example `cf-heatmap.html?handle=yourhandle&theme=batman`. Use `sakura`, `spiderman`, `batman` or `default`. This is the safer option inside PhoneBox, where the browser may not remember choices.
+
+To add your own theme, copy one block in `themes.json`, give it a new key and change the values. It then appears in the picker automatically.
+
+### Tailwind
+
+`theme.js` also maps the theme to Tailwind when Tailwind is on the page, so classes such as `bg-bg`, `text-ink`, `border-line`, `bg-acc` and `bg-heat-3` follow the current theme. The existing pages use their own CSS, not Tailwind classes.
+
 ## Notes
 
 - Everything shown is public Codeforces data, so a public repo exposes nothing private.
 - Dates and times use the device's local time zone.
 - Problems from gym contests link to the gym page; all others link to the regular contest page.
+
+## Themes
+
+Pick a theme by adding `?theme=` to any page address, or from the theme menu on the home page. The choice is remembered in the browser.
+
+| Theme | Look |
+| --- | --- |
+| `default` | Dark navy with green heat colours |
+| `sakura` | Light pink with a petal pattern |
+| `spiderman` | Dark blue with red heat colours and a web motif |
+| `batman` | Near-black with yellow heat colours |
+| `ironman` | Dark red with gold heat colours and an arc-reactor glow |
+
+Example: `https://levi-0071.github.io/cf-pages/cf-heatmap.html?handle=yourhandle&theme=batman`
+
+All colours, fonts and corner radius live in `themes.json`. To add a theme, copy one entry, give it a new key and change the values. Shared styling is in `theme.css`. The home page also loads Tailwind, so classes such as `bg-card`, `text-ink` and `border-line` follow the active theme.
