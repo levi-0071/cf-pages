@@ -7,6 +7,7 @@ Three small landscape web pages, plus an opening page (`index.html`) that links 
 | `cf-heatmap.html` | Heatmap of problems solved per day, three months side by side. Arrows move back and forth by month. |
 | `cf-rating.html` | Rating graph over all your rated contests, with Codeforces colour bands. Tap a point to see the contest, rank and rating change. |
 | `cf-latest.html` | The most recent problem you solved: rating, name, time, language, tags and a link to open it. |
+| `cf-potd.html` | A problem of the day picked for your rating: warm-up, grow or stretch levels, a streak counter, and tags hidden until you ask. |
 
 The pages read your public data from the Codeforces API. They need no server, no login and no build step. They refresh every 10 minutes and keep a local copy, so they still show something if the network drops.
 
@@ -84,7 +85,7 @@ Pick a theme by adding `?theme=` to any page address, or from the theme menu on 
 | --- | --- |
 | `default` | Dark navy with green heat colours |
 | `sakura` | Light pink with a petal pattern |
-| `spiderman` | Dark blue with red heat colours and a web motif |
+| `spiderman` | Navy-black with red and blue glows, Cabin font, skewed red buttons, a blue-to-red heatmap and a rotating photo background from the `img/` folder |
 | `batman` | Near-black with yellow heat colours |
 | `ironman` | Dark red with gold heat colours and an arc-reactor glow |
 
